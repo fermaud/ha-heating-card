@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.2 - 2026-12-13
+
+### Fixes
+- **Versatile Thermostat over a climate: fan and swing modes read as raw values** (`fixed_middle`, `left`): the thermostat passes its underlying climate's modes through, but its own strings do not translate them. They now read as Home Assistant translates them on the underlying entity (*Fixe milieu*, *Gauche* in French), and a mode translated nowhere is humanized (*Full swing*) instead of shown raw.
+
 ## 1.15.1 - 2026-12-13
 
 ### Fixes
