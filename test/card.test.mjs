@@ -1304,3 +1304,41 @@ test("a Versatile Thermostat over an air conditioner shows its quiet and health 
   assert.doesNotMatch(x, /switch.pac_salon_voyant/);
   assert.match(x, /switch.pac_salon_mode_sante/);
 });
+
+test("VTherm options follow reassignment without registry changes and skip technical switches", () => {
+  const id = "climate.salon_thermostat";
+  const hass = vtherm();
+  const add = (entity_id, device_id, extra = {}) => {
+    hass.entities[entity_id] = { entity_id, device_id, ...extra };
+    hass.states[entity_id] = { entity_id, state: "off", attributes: {} };
+  };
+  add("climate.a", "a");
+  add("climate.alias_a", "a");
+  add("climate.b", "b");
+  add("switch.a_quiet", "a");
+  add("switch.b_health", "b");
+  add("switch.a_config", "a", { entity_category: "config" });
+  add("switch.a_debug", "a", { entity_category: "diagnostic" });
+  add("switch.a_hidden", "a", { hidden: true });
+  const c = card({ entity: id }, hass);
+  const assign = (...underlying_entities) => {
+    const st = hass.states[id];
+    const attributes = { ...st.attributes, vtherm_over_climate: { underlying_entities } };
+    c.hass = { ...hass, states: { ...hass.states, [id]: { ...st, attributes } } };
+    return [...html(c).matchAll(/data-action="toggle" data-entity="switch\.([ab]_\w+)"/g)].map((m) => m[1]);
+  };
+  assert.deepEqual(assign("climate.a"), ["a_quiet"]);
+  assert.deepEqual(assign("climate.b"), ["b_health"]);
+  assert.deepEqual(assign("climate.a", "climate.alias_a", "climate.b", "switch.a_config"), ["a_quiet", "b_health"]);
+  assert.deepEqual(assign(), []);
+});
+
+test("AC option names match whole words and prefer registry keys", async () => {
+  const { switchInfo } = await import("../src/discovery.js");
+  for (const id of ["max_fan_speed", "healthy", "passante", "refresh_air", "leiser"]) {
+    assert.equal(switchInfo(`switch.${id}`), undefined, id);
+  }
+  for (const id of ["x_fan", "xfan", "xtra_fan"]) assert.equal(switchInfo(`switch.ac_${id}`)[2], "xfan");
+  assert.equal(switchInfo("switch.ac_mode_silencieux")[2], "quiet");
+  assert.equal(switchInfo("switch.ac_quiet", "health_mode")[2], "health");
+});

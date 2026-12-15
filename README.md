@@ -261,7 +261,7 @@ language: en
 | `show_timed_preset` | All | All | Versatile Thermostat only: the timer button beside the presets, to set a preset for a while (`versatile_thermostat.set_timed_preset`; the previous preset comes back afterwards). Default `true` |
 | `timed_preset_durations` | All | All | YAML only. The durations offered by the timer, in minutes. Default `[15, 30, 60, 120, 180]` |
 | `timed_preset_presets` | All | All | YAML only. The presets offered by the timer, e.g. `[boost, comfort]`. Default: the thermostat's presets |
-| `show_options` | All | `true` | The *Options* section (the thermostat's other switches: child lock, window detection…, and a Versatile Thermostat's underlying climate's: quiet, health…); `false` hides it and keeps the other controls |
+| `show_options` | All | `true` | The *Options* section (the thermostat's other switches: child lock, window detection…, and visible switches on a Versatile Thermostat's underlying climates, such as quiet and health modes, excluding configuration and diagnostic switches); `false` hides it and keeps the other controls |
 | `exclude` | All | — | Full and mini cards: option toggles left out of *Options* (switch entity ids), e.g. `[switch.living_room_child_lock]`. On the overview, it also leaves out zones and radiators (see [Overview options](#overview-options)) |
 | `show_sensors` | All | `true` | Valve, battery, humidity, outdoor temperature and power chips (the overview's full card); on the mini card on one zone, the *Today … kWh* line of its pilot wire radiators |
 | `show_alerts` | All | `true` | *Window open* and *Low battery* alerts (and *Device offline* on the overview) |

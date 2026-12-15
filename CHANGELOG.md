@@ -3,7 +3,7 @@
 ## 1.17.0 - 2026-12-15
 
 ### Features
-- **A Versatile Thermostat over an air conditioner shows the air conditioner's switches as options**: its own device has none, so the *Options* section was missing and a Gree's *Quiet* and *Health* modes needed tiles of their own beside the card. The switches of its underlying climates' devices now join the option toggles, with no configuration (`exclude` still leaves one out).
+- **Versatile Thermostat options follow the connected air conditioners**. The card keeps the thermostat's own switches and adds visible controls from each underlying climate device. Hidden, configuration and diagnostic switches on those devices stay out of the card. Use `exclude` to hide individual controls.
 - **Air conditioner switches named and drawn in every language**: *Quiet*, *Health*, *Fresh air* and *X-Fan* (the gree and gree_cloud integrations), found by their registry translation_key, then by their entity ID, so that a French *switch.clim_mode_silencieux* reads *Silencieux* with a muted speaker; the panel light reads *Light*.
 
 ## 1.16.1 - 2026-12-14
