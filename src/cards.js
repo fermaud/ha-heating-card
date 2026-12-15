@@ -474,9 +474,13 @@ export class HeatingCard extends HTMLElement {
     const pilots = z.pilot_wire.filter((p) => hass.states[p]);
     const missing = (z.entity && !id) || (!z.entity && z.pilot_wire.length && !pilots.length);
     const used = new Set(Object.values(ent).filter(Boolean));
-    // The option toggles: the thermostat's other switches, but those listed in `exclude`.
+    // The option toggles: the thermostat's other switches, but those listed in `exclude`. A Versatile Thermostat over a
+    // climate has none on its own device: those of its underlying climates' devices (an air conditioner's quiet and
+    // health modes, its panel light…) come instead.
     const hidden = new Set(listOf(this._config.exclude));
-    const switches = id ? deviceEntities(hass, deviceOf(hass, id)).map((e) => e.entity_id).filter((s) => s.startsWith("switch.") && !used.has(s) && !pilots.includes(s) && !hidden.has(s)) : [];
+    const under = id ? [].concat(hass.states[id].attributes?.vtherm_over_climate?.underlying_entities || []) : [];
+    const devices = [...new Set([id, ...under].map((e) => deviceOf(hass, e)).filter(Boolean))];
+    const switches = devices.flatMap((d) => deviceEntities(hass, d)).map((e) => e.entity_id).filter((s) => s.startsWith("switch.") && !used.has(s) && !pilots.includes(s) && !hidden.has(s));
     const name = this._zoneName(z, id, pilots);
     // A radiator's power sensor: the one given, else the one of its own device (a pilot wire module that meters, #69),
     // so that it reads its draw and heats while it draws power without any configuration; none is found for a device
@@ -1788,7 +1792,7 @@ export class HeatingCard extends HTMLElement {
     const items = z.switches
       .map((id) => {
         const st = this._st(id);
-        const info = switchInfo(id);
+        const info = switchInfo(id, this._hass.entities?.[id]?.translation_key);
         const on = st.state === "on";
         const label = info ? this._t(`sw_${info[2]}`) : this._label(id);
         return `<button class="toggle${on ? " on" : ""}" data-action="toggle" data-entity="${esc(id)}" aria-pressed="${on}"${unavailable(st) ? " disabled" : ""}>${svgIcon(info?.[1] || "toggle")}${esc(label)}</button>`;

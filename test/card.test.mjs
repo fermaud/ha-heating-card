@@ -1273,3 +1273,34 @@ test("a Versatile Thermostat's fan and swing modes read as its underlying climat
   assert.match(h, /<option value="full_swing">Full swing<\/option>/);
   assert.match(h, /<option value="medium low">Medium low<\/option>/);
 });
+
+test("a Versatile Thermostat over an air conditioner shows its quiet and health switches as options", () => {
+  const hass = vtherm({ vtherm_over_climate: { underlying_entities: ["climate.pac_salon"] } });
+  // The Gree air conditioner under the thermostat, on its own device: its switches by translation_key, whatever
+  // their entity IDs (Home Assistant names them in the user's language).
+  const gree = (entity_id, translation_key, state = "off") => {
+    hass.states[entity_id] = { entity_id, state, attributes: { friendly_name: entity_id } };
+    hass.entities = { ...hass.entities, [entity_id]: { entity_id, device_id: "gree_salon", platform: "gree", translation_key } };
+  };
+  gree("climate.pac_salon", null, "heat");
+  gree("switch.pac_salon_mode_silencieux", "quiet");
+  gree("switch.pac_salon_mode_sante", "health_mode", "on");
+  gree("switch.pac_salon_air_frais", "fresh_air");
+  gree("switch.pac_salon_ventilateur_xtra", "xfan");
+  gree("switch.pac_salon_voyant", "light");
+  const c = card({ entity: "climate.salon_thermostat", language: "fr" }, hass);
+  const h = html(c);
+  assert.match(h, /data-entity="switch.pac_salon_mode_silencieux" aria-pressed="false">.*?Silencieux<\/button>/s);
+  assert.match(h, /data-entity="switch.pac_salon_mode_sante" aria-pressed="true">.*?Santé<\/button>/s);
+  assert.match(h, /data-entity="switch.pac_salon_air_frais"[^>]*>.*?Air frais<\/button>/s);
+  assert.match(h, /data-entity="switch.pac_salon_ventilateur_xtra"[^>]*>.*?X-Fan<\/button>/s);
+  assert.match(h, /data-entity="switch.pac_salon_voyant"[^>]*>.*?Voyant<\/button>/s);
+  // The thermostat's own device keeps its switches.
+  assert.match(h, /data-entity="switch.salon_thermostat_child_lock"/);
+  click(c, { action: "toggle", entity: "switch.pac_salon_mode_silencieux", zone: "0" });
+  assert.deepEqual(plain(c.calls.at(-1)).slice(0, 2), ["switch", "toggle"]);
+  // `exclude` leaves one out.
+  const x = html(card({ entity: "climate.salon_thermostat", exclude: ["switch.pac_salon_voyant"] }, hass));
+  assert.doesNotMatch(x, /switch.pac_salon_voyant/);
+  assert.match(x, /switch.pac_salon_mode_sante/);
+});
